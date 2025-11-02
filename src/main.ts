@@ -1,5 +1,8 @@
+import { startREPL } from "./repl.ts";
+
 function main() {
-  console.log("Hello, world!");
+  console.log("Starting REPL");
+  startREPL();
 }
 
 main();
