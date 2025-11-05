@@ -1,5 +1,5 @@
 import { describe, expect, test, beforeEach, vi } from "vitest";
-import { cleanInput } from "./repl.js";
+import { cleanInput } from "./repl.ts";
 import { ChildProcess, spawn } from "node:child_process";
 import { afterEach } from "node:test";
 
@@ -69,7 +69,7 @@ describe("repl", () => {
   let replProcess: ChildProcess;
 
   beforeEach(() => {
-    replProcess = spawn("node", ["./src/repl.process.ts"], {
+    replProcess = spawn("node", ["./src/repl/repl.process.ts"], {
       stdio: "pipe",
     });
   });

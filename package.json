@@ -8,8 +8,8 @@
     "build": "tsc",
     "dev": "node --watch ./src/main.ts",
     "start": "node dist/main.js",
-    "test:run": "vitest run --root src",
-    "test": "vitest --root src --watch"
+    "test": "vitest run --root src",
+    "test:watch": "vitest --root src --watch"
   },
   "keywords": [],
   "author": "",
