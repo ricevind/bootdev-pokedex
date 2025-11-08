@@ -6,16 +6,27 @@ import {
 import { helpCommand } from "../command/help-command.ts";
 import { exitCommand } from "../command/exit-command.ts";
 import { createCompleter } from "./readline-completer.ts";
+import { PokeAPI, type ShallowLocation } from "../api/poke-api.ts";
+import { mapCommand } from "../command/map-command.ts";
+
+type PokeMap = {
+  previous: string | null;
+  next: string | null;
+  locations: ShallowLocation[] | null;
+};
 
 export type State = {
   interface: Interface;
   commandRegistry: CommandRegistry;
+  pokeAPI: PokeAPI;
+  map: PokeMap;
 };
 
 function initState(): State {
   const commandRegistry = getCommandRegistry();
   commandRegistry.registerCommand(helpCommand);
   commandRegistry.registerCommand(exitCommand);
+  commandRegistry.registerCommand(mapCommand);
 
   const readline = createInterface({
     input: process.stdin,
@@ -24,9 +35,17 @@ function initState(): State {
     completer: createCompleter(commandRegistry),
   });
 
+  const pokeAPI = new PokeAPI();
+
   return {
     interface: readline,
     commandRegistry: commandRegistry,
+    pokeAPI: pokeAPI,
+    map: {
+      previous: null,
+      next: null,
+      locations: null,
+    },
   };
 }
 

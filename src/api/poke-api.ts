@@ -1,0 +1,42 @@
+import z from "zod";
+
+export class PokeAPI {
+  private static readonly baseURL = "https://pokeapi.co/api/v2";
+
+  constructor() {}
+
+  async fetchLocations(pageURL: string | null): Promise<ShallowLocationPage> {
+    const url = pageURL ? pageURL : `${PokeAPI.baseURL}/location-area`;
+    const response = await fetch(url);
+    const data = await response.json();
+    return shallowLocationPageSchema.parse(data);
+  }
+
+  async fetchLocation(locationName: string): Promise<Location> {
+    const response = await fetch(`${PokeAPI.baseURL}/location/${locationName}`);
+    const data = await response.json();
+    return locationSchema.parse(data);
+  }
+}
+
+export type ShallowLocation = z.infer<typeof shallowLocationSchema>;
+
+export type Location = z.infer<typeof locationSchema>;
+
+const shallowLocationSchema = z.object({
+  name: z.string(),
+  url: z.string(),
+});
+export type ShallowLocationPage = z.infer<typeof shallowLocationPageSchema>;
+const shallowLocationPageSchema = z.object({
+  next: z.string().nullable(),
+  previous: z.string().nullable(),
+  results: z.array(shallowLocationSchema),
+});
+
+const locationSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  region: z.object({ name: z.string(), url: z.string() }),
+  areas: z.array(z.object({ name: z.string(), url: z.string() })),
+});

@@ -4,7 +4,7 @@ import type { State } from "../state/state.ts";
 export const helpCommand: CLICommand = {
   name: "help",
   description: "Show help for the program",
-  callback: (state: State) => {
+  callback: async (state: State) => {
     console.log("Welcome to the Pokedex!", "\n");
     console.log("Available commands:", "\n");
 

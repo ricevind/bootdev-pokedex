@@ -15,7 +15,9 @@ export async function startREPL(state: State): Promise<void> {
     for await (const line of state.interface) {
       const command = cleanInput(line);
 
-      const error = state.commandRegistry.executeCommand(command[0] ?? "");
+      const error = await state.commandRegistry.executeCommand(
+        command[0] ?? ""
+      );
       if (error) {
         console.error(error.message);
       }
