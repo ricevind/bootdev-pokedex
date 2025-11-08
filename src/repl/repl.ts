@@ -1,4 +1,4 @@
-import { createInterface } from "node:readline/promises";
+import type { State } from "../state/state.ts";
 
 export function cleanInput(input: string): string[] {
   return input
@@ -8,19 +8,19 @@ export function cleanInput(input: string): string[] {
     .map((s) => s.trim());
 }
 
-export async function startREPL(): Promise<void> {
-  const readline = createInterface({
-    input: process.stdin,
-    output: process.stdout,
-    prompt: "Pokedex > ",
-  });
+export async function startREPL(state: State): Promise<void> {
+  state.interface.prompt();
 
   while (true) {
-    const answer = await readline.question(readline.getPrompt());
-    const commands = cleanInput(answer);
-    if (commands.length === 0) {
-      continue;
+    for await (const line of state.interface) {
+      const command = cleanInput(line);
+
+      const error = state.commandRegistry.executeCommand(command[0] ?? "");
+      if (error) {
+        console.error(error.message);
+      }
+
+      state.interface.prompt();
     }
-    console.log(`Your command was: ${commands[0]}`);
   }
 }
