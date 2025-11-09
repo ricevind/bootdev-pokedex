@@ -6,13 +6,13 @@ import {
 import { helpCommand } from "../command/help-command.ts";
 import { exitCommand } from "../command/exit-command.ts";
 import { createCompleter } from "./readline-completer.ts";
-import { PokeAPI, type ShallowLocation } from "../api/poke-api.ts";
-import { mapCommand } from "../command/map-command.ts";
+import { PokeAPI } from "../api/poke-api.ts";
+import { mapCommand, mapbCommand } from "../command/map-command.ts";
+import { getPokeCache, type PokeCache } from "./poke-cache.ts";
 
 type PokeMap = {
   previous: string | null;
   next: string | null;
-  locations: ShallowLocation[] | null;
 };
 
 export type State = {
@@ -20,6 +20,7 @@ export type State = {
   commandRegistry: CommandRegistry;
   pokeAPI: PokeAPI;
   map: PokeMap;
+  pokeCache: PokeCache;
 };
 
 function initState(): State {
@@ -27,6 +28,7 @@ function initState(): State {
   commandRegistry.registerCommand(helpCommand);
   commandRegistry.registerCommand(exitCommand);
   commandRegistry.registerCommand(mapCommand);
+  commandRegistry.registerCommand(mapbCommand);
 
   const readline = createInterface({
     input: process.stdin,
@@ -35,16 +37,17 @@ function initState(): State {
     completer: createCompleter(commandRegistry),
   });
 
-  const pokeAPI = new PokeAPI();
+  const pokeCache = getPokeCache();
+  const pokeAPI = new PokeAPI(pokeCache);
 
   return {
     interface: readline,
-    commandRegistry: commandRegistry,
-    pokeAPI: pokeAPI,
+    commandRegistry,
+    pokeAPI,
+    pokeCache,
     map: {
       previous: null,
       next: null,
-      locations: null,
     },
   };
 }

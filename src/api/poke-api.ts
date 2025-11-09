@@ -1,15 +1,32 @@
 import z from "zod";
+import { type PokeCache } from "../state/poke-cache.ts";
 
 export class PokeAPI {
   private static readonly baseURL = "https://pokeapi.co/api/v2";
+  private cache: PokeCache;
 
-  constructor() {}
+  constructor(cache: PokeCache) {
+    this.cache = cache;
+  }
 
   async fetchLocations(pageURL: string | null): Promise<ShallowLocationPage> {
     const url = pageURL ? pageURL : `${PokeAPI.baseURL}/location-area`;
-    const response = await fetch(url);
-    const data = await response.json();
-    return shallowLocationPageSchema.parse(data);
+
+    const cacheGetResult = this.cache.get<ShallowLocationPage>(url);
+
+    let shallowLocationsPage: ShallowLocationPage;
+    switch (cacheGetResult.type) {
+      case "miss":
+        const response = await fetch(url);
+        const data = await response.json();
+        shallowLocationsPage = shallowLocationPageSchema.parse(data);
+        this.cache.add(url, shallowLocationsPage);
+        break;
+      case "hit":
+        shallowLocationsPage = cacheGetResult.entry.val;
+    }
+
+    return shallowLocationsPage;
   }
 
   async fetchLocation(locationName: string): Promise<Location> {

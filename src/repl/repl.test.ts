@@ -1,7 +1,6 @@
-import { describe, expect, test, beforeEach, vi } from "vitest";
+import { describe, expect, test, beforeEach, vi, afterEach } from "vitest";
 import { cleanInput } from "./repl.ts";
 import { ChildProcess, spawn } from "node:child_process";
-import { afterEach } from "node:test";
 
 describe.each([
   {
@@ -56,7 +55,7 @@ function observeProcess(process: ChildProcess) {
       clearTimeout(messageResolveTimeout);
       messageResolveTimeout = setTimeout(() => {
         messageResolve();
-      }, 100);
+      }, 1);
     })
     .on("close", () => {
       closeResolve();
@@ -105,7 +104,7 @@ describe("repl", () => {
 
     setTimeout(() => {
       replProcess.kill();
-    }, 500);
+    }, 1);
 
     await vi.waitUntil(() => {
       return replProcess.killed;
