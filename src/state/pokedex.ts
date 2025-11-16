@@ -10,6 +10,10 @@ export class _Pokedex {
   getPokemon(name: string): Pokemon | undefined {
     return this.#pokedex.get(name);
   }
+
+  getAllPokemonNames(): string[] {
+    return Array.from(this.#pokedex.keys());
+  }
 }
 
 export type Pokedex = _Pokedex;
