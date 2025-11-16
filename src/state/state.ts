@@ -11,6 +11,7 @@ import { mapCommand, mapbCommand } from "../command/map-command.ts";
 import { getPokeCache, type PokeCache } from "./poke-cache.ts";
 import { exploreCommand } from "../command/explore-command.ts";
 import { catchCommand } from "../command/catch-command.ts";
+import { inspectCommand } from "../command/inspect-command.ts";
 import { type Pokedex, getPokedex } from "./pokedex.ts";
 
 type PokeMap = {
@@ -35,6 +36,7 @@ function initState(): State {
   commandRegistry.registerCommand(mapbCommand);
   commandRegistry.registerCommand(exploreCommand);
   commandRegistry.registerCommand(catchCommand);
+  commandRegistry.registerCommand(inspectCommand);
 
   const readline = createInterface({
     input: process.stdin,

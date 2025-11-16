@@ -79,5 +79,21 @@ const pokemonSchema = z.object({
   name: z.string(),
   base_experience: z.number(),
   height: z.number(),
+  weight: z.number(),
   id: z.number(),
+  stats: z.array(
+    z.object({
+      base_stat: z.number(),
+      stat: z.object({
+        name: z.string(),
+      }),
+    })
+  ),
+  types: z.array(
+    z.object({
+      type: z.object({
+        name: z.string(),
+      }),
+    })
+  ),
 });
