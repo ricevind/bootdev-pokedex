@@ -10,6 +10,8 @@ import { PokeAPI } from "../api/poke-api.ts";
 import { mapCommand, mapbCommand } from "../command/map-command.ts";
 import { getPokeCache, type PokeCache } from "./poke-cache.ts";
 import { exploreCommand } from "../command/explore-command.ts";
+import { catchCommand } from "../command/catch-command.ts";
+import { type Pokedex, getPokedex } from "./pokedex.ts";
 
 type PokeMap = {
   previous: string | null;
@@ -22,6 +24,7 @@ export type State = {
   pokeAPI: PokeAPI;
   map: PokeMap;
   pokeCache: PokeCache;
+  pokedex: Pokedex;
 };
 
 function initState(): State {
@@ -31,6 +34,7 @@ function initState(): State {
   commandRegistry.registerCommand(mapCommand);
   commandRegistry.registerCommand(mapbCommand);
   commandRegistry.registerCommand(exploreCommand);
+  commandRegistry.registerCommand(catchCommand);
 
   const readline = createInterface({
     input: process.stdin,
@@ -41,6 +45,7 @@ function initState(): State {
 
   const pokeCache = getPokeCache();
   const pokeAPI = new PokeAPI(pokeCache);
+  const pokedex = getPokedex();
 
   return {
     interface: readline,
@@ -51,6 +56,7 @@ function initState(): State {
       previous: null,
       next: null,
     },
+    pokedex,
   };
 }
 

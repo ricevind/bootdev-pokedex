@@ -11,22 +11,20 @@ export function cleanInput(input: string): string[] {
 export async function startREPL(state: State): Promise<void> {
   state.interface.prompt();
 
-  while (true) {
-    for await (const line of state.interface) {
-      const [commandName, ...args] = cleanInput(line);
+  for await (const line of state.interface) {
+    const [commandName, ...args] = cleanInput(line);
 
-      if (commandName) {
-        const error = await state.commandRegistry.executeCommand(
-          commandName,
-          ...args
-        );
+    if (commandName) {
+      const error = await state.commandRegistry.executeCommand(
+        commandName,
+        ...args
+      );
 
-        if (error) {
-          console.error(error.message);
-        }
+      if (error) {
+        console.error(error.message);
       }
-
-      state.interface.prompt();
     }
+
+    state.interface.prompt();
   }
 }

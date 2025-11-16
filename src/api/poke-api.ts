@@ -9,38 +9,47 @@ export class PokeAPI {
     this.cache = cache;
   }
 
-  async fetchLocations(pageURL: string | null): Promise<ShallowLocationPage> {
-    const url = pageURL ? pageURL : `${PokeAPI.baseURL}/location-area`;
+  async _fetch(url: string): Promise<unknown> {
+    const cacheGetResult = this.cache.get<unknown>(url);
 
-    const cacheGetResult = this.cache.get<ShallowLocationPage>(url);
-
-    let shallowLocationsPage: ShallowLocationPage;
+    let data: unknown;
     switch (cacheGetResult.type) {
       case "miss":
         const response = await fetch(url);
-        const data = await response.json();
-        shallowLocationsPage = shallowLocationPageSchema.parse(data);
-        this.cache.add(url, shallowLocationsPage);
+        data = await response.json();
+        this.cache.add(url, data);
         break;
       case "hit":
-        shallowLocationsPage = cacheGetResult.entry.val;
+        data = cacheGetResult.entry.val;
     }
 
-    return shallowLocationsPage;
+    return data;
+  }
+
+  async fetchLocations(pageURL: string | null): Promise<ShallowLocationPage> {
+    const url = pageURL ? pageURL : `${PokeAPI.baseURL}/location-area`;
+    const data = await this._fetch(url);
+
+    return shallowLocationPageSchema.parse(data);
   }
 
   async fetchLocation(locationName: string): Promise<Location> {
     const url = `${PokeAPI.baseURL}/location-area/${locationName}`;
-    const response = await fetch(url);
+    const data = await this._fetch(url);
 
-    const data = await response.json();
     return locationSchema.parse(data);
+  }
+
+  async fetchPokemon(pokemonName: string): Promise<Pokemon> {
+    const url = `${PokeAPI.baseURL}/pokemon/${pokemonName}`;
+    const data = await this._fetch(url);
+    return pokemonSchema.parse(data);
   }
 }
 
 export type ShallowLocation = z.infer<typeof shallowLocationSchema>;
-
 export type Location = z.infer<typeof locationSchema>;
+export type Pokemon = z.infer<typeof pokemonSchema>;
 
 const shallowLocationSchema = z.object({
   name: z.string(),
@@ -64,4 +73,11 @@ const locationSchema = z.object({
       }),
     })
   ),
+});
+
+const pokemonSchema = z.object({
+  name: z.string(),
+  base_experience: z.number(),
+  height: z.number(),
+  id: z.number(),
 });
