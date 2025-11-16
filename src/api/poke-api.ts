@@ -30,7 +30,9 @@ export class PokeAPI {
   }
 
   async fetchLocation(locationName: string): Promise<Location> {
-    const response = await fetch(`${PokeAPI.baseURL}/location/${locationName}`);
+    const url = `${PokeAPI.baseURL}/location-area/${locationName}`;
+    const response = await fetch(url);
+
     const data = await response.json();
     return locationSchema.parse(data);
   }
@@ -54,6 +56,12 @@ const shallowLocationPageSchema = z.object({
 const locationSchema = z.object({
   id: z.number(),
   name: z.string(),
-  region: z.object({ name: z.string(), url: z.string() }),
-  areas: z.array(z.object({ name: z.string(), url: z.string() })),
+  pokemon_encounters: z.array(
+    z.object({
+      pokemon: z.object({
+        name: z.string(),
+        url: z.string(),
+      }),
+    })
+  ),
 });

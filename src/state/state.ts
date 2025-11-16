@@ -9,6 +9,7 @@ import { createCompleter } from "./readline-completer.ts";
 import { PokeAPI } from "../api/poke-api.ts";
 import { mapCommand, mapbCommand } from "../command/map-command.ts";
 import { getPokeCache, type PokeCache } from "./poke-cache.ts";
+import { exploreCommand } from "../command/explore-command.ts";
 
 type PokeMap = {
   previous: string | null;
@@ -29,6 +30,7 @@ function initState(): State {
   commandRegistry.registerCommand(exitCommand);
   commandRegistry.registerCommand(mapCommand);
   commandRegistry.registerCommand(mapbCommand);
+  commandRegistry.registerCommand(exploreCommand);
 
   const readline = createInterface({
     input: process.stdin,

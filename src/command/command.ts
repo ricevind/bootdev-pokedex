@@ -3,7 +3,7 @@ import { getState, type State } from "../state/state.ts";
 export type CLICommand = {
   name: string;
   description: string;
-  callback: (state: State) => Promise<void>;
+  callback: (state: State, ...args: string[]) => Promise<void>;
 };
 
 export class CommandRegistry {
@@ -17,14 +17,17 @@ export class CommandRegistry {
     this.commands.push(command);
   }
 
-  async executeCommand(commandName: string): Promise<void | Error> {
+  async executeCommand(
+    commandName: string,
+    ...args: string[]
+  ): Promise<void | Error> {
     try {
       const state = getState();
       const command = this.commands.find((c) => c.name === commandName);
       if (!command) {
         return new Error(`Command ${commandName} not found`);
       }
-      await command.callback(state);
+      await command.callback(state, ...args);
     } catch (error) {
       if (error instanceof Error) {
         return new Error(
